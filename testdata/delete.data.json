@@ -1,0 +1,9 @@
+{
+  "credentials": {
+    "username": "huyenle23",
+    "password": "Abc@1234"
+  },
+  "bookToDelete": "Learning JavaScript Design Patterns",
+  "loginUrl": "https://demoqa.com/login",
+  "profileUrl": "https://demoqa.com/profile"
+}

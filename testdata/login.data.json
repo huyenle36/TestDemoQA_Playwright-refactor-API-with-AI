@@ -1,0 +1,8 @@
+{
+  "credentials": {
+    "username": "huyenle23",
+    "password": "Abc@1234"
+  },
+  "loginUrl": "https://demoqa.com/login",
+  "profileUrl": "https://demoqa.com/profile"
+}

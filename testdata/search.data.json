@@ -1,0 +1,21 @@
+{
+  "searchQueries": [
+    {
+      "query": "Design",
+      "keyword": "design"
+    },
+    {
+      "query": "design",
+      "keyword": "design"
+    }
+  ],
+  "specificBooks": [
+    {
+      "searchTerm": "Design",
+      "expectedBooks": [
+        "Learning JavaScript Design Patterns",
+        "Designing Evolvable Web APIs with ASP.NET"
+      ]
+    }
+  ]
+}

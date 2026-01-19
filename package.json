@@ -1,0 +1,27 @@
+{
+  "name": "test_playwright",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test:api:chrome:headed": "playwright test tests/api --project=chrome --headed",
+    "test:ui:chrome:headed": "playwright test tests/ui --project=chrome --headed",
+    "test:all:chrome:headed": "npm run test:api:chrome:headed && npm run test:ui:chrome:headed"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.57.0",
+    "@types/node": "^24.10.2"
+  },
+  "directories": {
+    "test": "tests"
+  },
+  "dependencies": {
+    "azure-devops-mcp-server": "^1.0.1",
+    "playwright": "^1.57.0",
+    "playwright-core": "^1.57.0",
+    "undici-types": "^7.16.0"
+  }
+}
