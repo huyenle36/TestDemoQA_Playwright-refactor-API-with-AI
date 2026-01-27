@@ -1,22 +1,17 @@
-import { test, expect, request as playwrightRequest } from '@playwright/test';
-import { login, BOOKS } from './bookStoreApiHelper';
+import { expect } from '@playwright/test';
+import { test } from '../../fixtures/api/base-precondition-fixture';
+import BOOKS from '../../testdata/books.data.json';
 
 // TC_308893_AC3_Add_multiple_valid_books_minimum_two (ADO 309384)
 
 test.describe('[PBI_308893] BookStore API - add multiple valid books (minimum two)', () => {
-  test('[PBI_308893][TC_309384] Add multiple valid books (minimum two)', async () => {
-    const requestContext = await playwrightRequest.newContext();
-
-    // STEP 1 - Login and get current profile
-    const loginResp = await login(requestContext);
-    expect(loginResp.status()).toBe(200);
-    const { token, userId } = await loginResp.json();
-
-    const profileBeforeResp = await requestContext.get(
+  test('[PBI_308893][TC_309384] Add multiple valid books (minimum two)', async ({ request, loginToken, userId }) => {
+    // STEP 1 - Get current profile
+    const profileBeforeResp = await request.get(
       `https://demoqa.com/Account/v1/User/${userId}`,
       {
         headers: {
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${loginToken}`,
         },
       }
     );
@@ -34,11 +29,11 @@ test.describe('[PBI_308893] BookStore API - add multiple valid books (minimum tw
     expect(isbn1).not.toBe(isbn2);
 
     // STEP 3 - Send POST /BookStore/v1/Books with both ISBNs
-    const addBooksResp = await requestContext.post(
+    const addBooksResp = await request.post(
       'https://demoqa.com/BookStore/v1/Books',
       {
         headers: {
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${loginToken}`,
           'Content-Type': 'application/json',
         },
         data: {
@@ -54,11 +49,11 @@ test.describe('[PBI_308893] BookStore API - add multiple valid books (minimum tw
     expect(addBooksResp.status()).toBe(201);
 
     // STEP 4 - Verify profile: both new ISBNs present, previous books unchanged
-    const profileAfterResp = await requestContext.get(
+    const profileAfterResp = await request.get(
       `https://demoqa.com/Account/v1/User/${userId}`,
       {
         headers: {
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${loginToken}`,
         },
       }
     );
@@ -80,7 +75,5 @@ test.describe('[PBI_308893] BookStore API - add multiple valid books (minimum tw
       const stillPresent = isbnsAfter.includes(prev);
       expect(stillPresent).toBeTruthy();
     }
-
-    await requestContext.dispose();
   });
 });

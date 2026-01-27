@@ -32,6 +32,25 @@ Each test case includes:
 - **Priority**: Based on risk and acceptance criteria importance
 - **Test Type**: Positive, Negative
 
+### Azure DevOps Test Case (Steps tab) Requirements
+- When creating/updating Azure DevOps **Test Case** items, always fill the **Steps** tab completely; never leave it empty or partially defined.
+- The **Pre-conditions** section in the textual test case is for explanation only; when persisting to Azure DevOps, all pre-conditions **must be represented inside the Steps tab**, not left only in Description.
+- Map the logical structure of the test case into the Steps field as:
+   - **Step 1**: A consolidated **Pre-condition** step whose Action explicitly starts with e.g. "Pre-condition: ..." or "Verify pre-conditions: ..." (e.g. "Pre-condition: Verify user exists with userId = ... and profile/books state is as required"), with an explicit Expected Result describing that all pre-conditions are satisfied.
+   - Subsequent steps: concrete **actions** and their corresponding **expected results** for the system under test.
+- Each step in the Steps tab must follow the format:
+   - `N. <Action>|<Expected Result>`
+   - Do **not** use the `|` character inside the action or expected text itself.
+- Ensure that any request content (JSON/XML body, headers, endpoint information) required to execute the test is either:
+   - Included in the Action text of the relevant step (e.g. "Send DELETE /BookStore/v1/Book with header Authorization: Bearer {validToken} and body { ... }"), or
+   - Documented in the test case Description/attachments and referenced from the step.
+- The Steps tab must be sufficient on its own for a tester to execute the test end-to-end without needing to infer missing details.
+
+### Azure DevOps Linking Requirements
+- Every generated Azure DevOps **Test Case** must be linked to its corresponding user story/PBI by using the **"Tested By"** relationship.
+- The target work item id for the link must match the PBI id provided in the agent input (e.g. PBI 308878 → all AC test cases use "Tested By" link back to 308878).
+- Do not create orphan Test Cases: if the link cannot be created for any reason, the agent should report this explicitly in the chat output.
+
 Test coverage:
 - Ensure all acceptance criteria from the API user story/ PBI are covered
 - Ensure all acceptance criteria from the UI user story/ PBI are covered by at least one positive test case and 2 negative test cases.

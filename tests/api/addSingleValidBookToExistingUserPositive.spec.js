@@ -1,5 +1,10 @@
-import { test, expect, request as playwrightRequest } from '@playwright/test';
-import { login, isbn, bookTitle } from './bookStoreApiHelper';
+import { expect } from '@playwright/test';
+import books from '../../testdata/books.data.json';
+
+// Chọn một ISBN hợp lệ và tiêu đề sách từ test data
+const bookTitle = Object.keys(books)[0];
+const isbn = books[bookTitle];
+import { test } from '../../fixtures/api/base-precondition-fixture';
 
 // TC_308893_AC1_Add_single_valid_book_to_existing_user (Work item 309145)
 // Preconditions (from ADO):
@@ -7,22 +12,14 @@ import { login, isbn, bookTitle } from './bookStoreApiHelper';
 // - This user already has at least one book in their profile.
 // - valid_isbn_1 exists in the global catalog and is not yet in this user's profile.
 test.describe('[PBI_308893] BookStore API - add single valid book to existing user', () => {
-  test('[PBI_308893][TC_309145] Add single valid book to existing user profile', async () => {
+  test('[PBI_308893][TC_309145] Add single valid book to existing user profile', async ({ request, loginToken, userId, cleanupBooks }) => {
     expect(isbn, `Book ISBN not found for: ${bookTitle}`).toBeDefined();
 
-    const requestContext = await playwrightRequest.newContext();
-
-    // STEP 1 - Login as existing user to get token and userId
-    const loginResp = await login(requestContext);
-    expect(loginResp.status(), 'Login should succeed for existing user').toBe(200);
-    const { token, userId } = await loginResp.json();
-    expect(userId, 'Existing userId should be returned').toBeTruthy();
-
     // Ensure precondition: this specific ISBN is not yet in the user's profile
-    const profileInitialResp = await requestContext.get(
+    const profileInitialResp = await request.get(
       `https://demoqa.com/Account/v1/User/${userId}`,
       {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: { Authorization: `Bearer ${loginToken}` },
       }
     );
     expect(profileInitialResp.status(), 'Initial GET user profile should succeed').toBe(200);
@@ -31,11 +28,11 @@ test.describe('[PBI_308893] BookStore API - add single valid book to existing us
 
     for (const book of booksInitial) {
       if (book.isbn === isbn) {
-        const deleteResp = await requestContext.delete(
+        const deleteResp = await request.delete(
           'https://demoqa.com/BookStore/v1/Book',
           {
             headers: {
-              Authorization: `Bearer ${token}`,
+              Authorization: `Bearer ${loginToken}`,
               'Content-Type': 'application/json',
             },
             data: {
@@ -48,10 +45,10 @@ test.describe('[PBI_308893] BookStore API - add single valid book to existing us
       }
     }
 
-    const profileBeforeResp = await requestContext.get(
+    const profileBeforeResp = await request.get(
       `https://demoqa.com/Account/v1/User/${userId}`,
       {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: { Authorization: `Bearer ${loginToken}` },
       }
     );
     expect(profileBeforeResp.status(), 'Precondition GET user profile should succeed').toBe(200);
@@ -60,8 +57,8 @@ test.describe('[PBI_308893] BookStore API - add single valid book to existing us
     expect(isbnsBefore.includes(isbn), 'Precondition: ISBN under test must not yet exist').toBeFalsy();
 
     // STEP 2 - Send POST /BookStore/v1/Books with single valid ISBN for this existing user
-    const addBookResp = await requestContext.post('https://demoqa.com/BookStore/v1/Books', {
-      headers: { Authorization: `Bearer ${token}` },
+    const addBookResp = await request.post('https://demoqa.com/BookStore/v1/Books', {
+      headers: { Authorization: `Bearer ${loginToken}` },
       data: {
         userId,
         collectionOfIsbns: [{ isbn }],
@@ -71,10 +68,10 @@ test.describe('[PBI_308893] BookStore API - add single valid book to existing us
     expect(addBookResp.status(), 'Add book should return 201 Created').toBe(201);
 
     // STEP 3 - Retrieve user profile via GET and inspect book list
-    const profileResp = await requestContext.get(
+    const profileResp = await request.get(
       `https://demoqa.com/Account/v1/User/${userId}`,
       {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: { Authorization: `Bearer ${loginToken}` },
       }
     );
 
@@ -87,9 +84,9 @@ test.describe('[PBI_308893] BookStore API - add single valid book to existing us
     expect(occurrencesOfNewIsbn, 'New ISBN should be present in profile').toBeGreaterThan(0);
 
     // Cleanup: remove the book we added so the profile is restored
-    const cleanupResp = await requestContext.delete('https://demoqa.com/BookStore/v1/Book', {
+    const cleanupResp = await request.delete('https://demoqa.com/BookStore/v1/Book', {
       headers: {
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${loginToken}`,
         'Content-Type': 'application/json',
       },
       data: {
@@ -98,7 +95,5 @@ test.describe('[PBI_308893] BookStore API - add single valid book to existing us
       },
     });
     expect(cleanupResp.status(), 'Cleanup delete should return 204').toBe(204);
-
-    await requestContext.dispose();
   });
 });

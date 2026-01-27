@@ -21,7 +21,14 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   /* Opt out of parallel tests on CI. */
   // Allow forcing single-worker runs via env var without affecting normal runs
-  workers: process.env.CI || process.env.PBI_308893_SINGLE_WORKER ? 1 : undefined,
+  // Currently used for PBIs that share the same DemoQA user and
+  // need sequential execution to avoid state conflicts.
+  workers:
+    process.env.CI ||
+    process.env.PBI_308893_SINGLE_WORKER ||
+    process.env.PBI_308901_SINGLE_WORKER
+      ? 1
+      : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: 'html',
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
